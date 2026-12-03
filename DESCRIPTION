@@ -14,7 +14,7 @@ Description: The goal of checkpoint is to solve the problem of package
     (<https://packagemanager.posit.co/>), with CRAN snapshots starting on
     2017-10-10. An MRAN-compatible mirror can also be supplied.
     Compatibility updates by Renova.
-Version: 1.0.2.9003
+Version: 1.0.3
 Authors@R: c(
     person("Folashade", "Daniel", role="cre", email="fdaniel@microsoft.com"),
     person("Hong", "Ooi", role="aut"),
@@ -27,7 +27,7 @@ URL: https://github.com/RevolutionAnalytics/checkpoint
 BugReports: https://github.com/RevolutionAnalytics/checkpoint/issues
 Imports: utils, tools, yaml, withr, pkgdepends
 Depends: R (>= 3.3.0)
-Suggests: pkgcache, knitr, rmarkdown, testthat, darts
+Suggests: pkgcache, knitr, rmarkdown, testthat, prettyunits
 VignetteBuilder: knitr
 Encoding: UTF-8
 RoxygenNote: 7.1.0

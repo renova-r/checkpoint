@@ -1,6 +1,6 @@
 library(rlang)
 
-darts::drawBoard()
+prettyunits::pretty_bytes(1536)
 
 setGeneric("dummy")
 

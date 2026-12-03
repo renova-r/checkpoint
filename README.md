@@ -18,6 +18,10 @@ Snapshots can differ from the original MRAN snapshot for the same date.
 The `mran_url` argument and `checkpoint.mranUrl` option still accept
 MRAN-compatible mirrors. Existing local checkpoints can still be opened.
 
+## Changes in 1.0.3
+
+- Uses the CRAN package `prettyunits` in the tutorial and project-scanning tests.
+
 ## Changes in 1.0.2.9003
 
 - Restores date-based installation using Posit Public Package Manager.

@@ -124,25 +124,13 @@ dir.create("~/temp_project")
 setwd("~/temp_project")
 ```
 
-Next, add a script to the project folder, adding the snippet mentioned above to the top. Here's a simple example, using the `darts` package. Save this file in the `~/temp_project` folder as `script1.R`.
+Next, add a script to the project folder, adding the snippet mentioned above to the top. Here's a simple example, using the `prettyunits` package. Save this file in the `~/temp_project` folder as `script1.R`.
 
 ```r
 library(checkpoint)
 checkpoint("2020-01-01")
 
-# Example from ?darts
-library(darts)
-x <- c(12,16,19,3,17,1,25,19,17,50,18,1,3,17,2,2,13,18,16,2,25,5,5,
-      1,5,4,17,25,25,50,3,7,17,17,3,3,3,7,11,10,25,1,19,15,4,1,5,12,17,16,
-      50,20,20,20,25,50,2,17,3,20,20,20,5,1,18,15,2,3,25,12,9,3,3,19,16,20,
-      5,5,1,4,15,16,5,20,16,2,25,6,12,25,11,25,7,2,5,19,17,17,2,12)
-mod <- simpleEM(x, niter=100)
-e <- simpleExpScores(mod$s.final)
-oldpar <- par(mfrow=c(1, 2))
-drawHeatmap(e)
-drawBoard(new <- TRUE)
-drawAimSpot(e, cex=5)
-par(oldpar)
+prettyunits::pretty_bytes(1536)
 ```
 
 When you run this script, `checkpoint` will create the checkpoint by scanning your project for packages, and then downloading them from the CRAN snapshot for `2020-01-01`. As this happens, you should see a number of messages appear in your R window that tell how the installation is proceeding. It then sets the library search path and CRAN mirror for your session, to point to the local checkpoint directory and dated CRAN snapshot.
@@ -169,5 +157,5 @@ getOption("repos")
 installed.packages(.libPaths()[1])[, "Package"]
 ```
 ```
-## [1] "darts"
+## [1] "prettyunits"
 ```

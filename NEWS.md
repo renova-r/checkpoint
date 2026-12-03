@@ -1,3 +1,7 @@
+# checkpoint 1.0.3
+
+- Replaces the archived example dependency with prettyunits in the vignette and test projects.
+
 # checkpoint 1.0.2.9003
 
 - Restores date-based installation using Posit Public Package Manager. Existing MRAN-compatible mirror settings still apply.
