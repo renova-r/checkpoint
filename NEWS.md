@@ -1,3 +1,7 @@
+# checkpoint 1.0.2.9002
+
+- Removes the unused direct jsonlite dependency from DESCRIPTION.
+
 # checkpoint 1.0.2.9001
 
 - Repairs the help link to pkgdepends and aligns the vignette dependency description in `man/checkpoint.Rd`.

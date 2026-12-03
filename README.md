@@ -4,6 +4,10 @@ Install Packages from Snapshots on the Checkpoint Server for Reproducibility.
 
 Compatibility updates by Renova.
 
+## Changes in 1.0.2.9002
+
+- Removes the unused direct jsonlite dependency from DESCRIPTION.
+
 ## Changes in 1.0.2.9001
 
 - Repairs the help link to pkgdepends and aligns the vignette dependency description in `man/checkpoint.Rd`.
