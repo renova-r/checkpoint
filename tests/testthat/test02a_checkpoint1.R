@@ -2,7 +2,7 @@ context("Checkpointing 1")
 
 skip_on_cran()
 
-mran <- getOption("checkpoint.mranUrl", "https://mran.microsoft.com")
+mran <- getOption("checkpoint.mranUrl", posit_snapshot_host)
 rver <- "3.6"
 snapshot <- "2020-01-01"
 snapshot2 <- "2019-03-01"

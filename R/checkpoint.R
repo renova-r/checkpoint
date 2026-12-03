@@ -5,15 +5,20 @@
 #'
 #' The `create_checkpoint` function installs the packages referenced in the specified project to a local library exactly as they existed at the specified point in time.  Only those packages are available to your session, thereby avoiding any package updates that came later and may have altered your results. In this way, anyone using the `use_checkpoint` function can ensure the reproducibility of your scripts or projects at any time. The `checkpoint` function serves as a simple umbrella interface to these functions. It first tests if the checkpoint exists, creates it if necessary with `create_checkpoint`, and then calls `use_checkpoint`.
 #'
-#' @param snapshot_date Date of snapshot to use in `YYYY-MM-DD` format, e.g. `"2020-01-01"`.  Specify a date on or after `"2014-09-17"`.  MRAN takes one snapshot per day. To list all valid snapshot dates on MRAN, use [`list_mran_snapshots`].
+#' @param snapshot_date A date in `YYYY-MM-DD` format or a Date object.
+#'   Posit snapshots start on 2017-10-10. For non-snapshot dates, Posit serves
+#'   the most recent preceding snapshot. See [`list_mran_snapshots`].
 #'
 #' @param r_version Optional character string, e.g. `"3.6.2"`. If specified, this is compared to the current [`R.version`], and if they differ, a warning is issued. The benefit of supplying this argument is that checkpoint can alert you when your R version changes while you are working on a project; this can just as easily lead to reproducibility issues as changes in third-party code. Consider supplying an explicit value for this argument, although checkpoint will still function without it.
 #'
 #' @param checkpoint_location File path where the checkpoint library is stored.  Default is `"~"`, i.e. your home directory. Use cases for changing this include creating a checkpoint library on a portable drive (e.g. USB drive), or creating per-project checkpoints. The actual checkpoints will be created under a `.checkpoint` directory at this location.
 #'
-#' @param project_dir A project path.  This is the path to the root of the project that references the packages to be installed from the MRAN snapshot for the date specified for `snapshotDate`. Defaults to the current working directory.
+#' @param project_dir The root of the project to scan for packages to install from
+#'   the requested snapshot. Defaults to the current working directory.
 #'
-#' @param mran_url The base MRAN URL. The default is taken from the system option `checkpoint.mranUrl`, or if this is unset, `https://mran.microsoft.com`. Currently checkpoint 1.0 does not support local MRAN mirrors.
+#' @param mran_url The base URL of an MRAN-compatible snapshot server. The
+#'   `checkpoint.mranUrl` option overrides the default,
+#'   `https://packagemanager.posit.co`. Use a custom mirror for dates before 2017-10-10.
 #'
 #' @param scan_now If `TRUE`, scans for packages in the project folder (see 'Details'). If `FALSE`, skips the scanning process. Set this to `FALSE` if you only want to create the checkpoint subdirectory structure.
 #'
@@ -78,6 +83,7 @@ checkpoint <- function(snapshot_date,
                        ...
                       )
 {
+    snapshot_date <- verify_date(snapshot_date)
     inst <- NULL
     libdir <- checkpoint_dir(snapshot_date, checkpoint_location, r_version)
     if(!dir.exists(libdir))
@@ -93,7 +99,7 @@ create_checkpoint <- function(snapshot_date,
                               r_version=getRversion(),
                               checkpoint_location="~",
                               project_dir=".",
-                              mran_url=getOption("checkpoint.mranUrl", "https://mran.microsoft.com"),
+                              mran_url=getOption("checkpoint.mranUrl", posit_snapshot_host),
                               scan_now=TRUE,
                               scan_r_only=FALSE,
                               scan_rnw_with_knitr=TRUE,
@@ -120,8 +126,10 @@ create_checkpoint <- function(snapshot_date,
        !get_confirmation(msg))
         return(invisible(NULL))
 
-    # create checkpoint dir
+    # Check coverage before creating a directory that checkpoint() could reuse.
     snapshot_date <- verify_date(snapshot_date)
+    if(scan_now)
+        verify_snapshot_coverage(snapshot_date, mran_url)
     create_checkpoint_dir(snapshot_date, checkpoint_location, r_version)
 
     if(!scan_now)
@@ -148,7 +156,7 @@ create_checkpoint <- function(snapshot_date,
 use_checkpoint <- function(snapshot_date,
                            r_version=getRversion(),
                            checkpoint_location="~",
-                           mran_url=getOption("checkpoint.mranUrl", "https://mran.microsoft.com"),
+                           mran_url=getOption("checkpoint.mranUrl", posit_snapshot_host),
                            prepend=FALSE,
                            ...
                           )
@@ -156,6 +164,7 @@ use_checkpoint <- function(snapshot_date,
     if(package_version(r_version) != getRversion())
         warning("Specified R version not the same as current R version")
 
+    snapshot_date <- verify_date(snapshot_date)
     libdir <- checkpoint_dir(snapshot_date, checkpoint_location, r_version)
     message("Using checkpoint directory ", libdir)
     if(!dir.exists(libdir))

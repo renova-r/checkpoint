@@ -21,7 +21,7 @@ create_checkpoint(
   r_version = getRversion(),
   checkpoint_location = "~",
   project_dir = ".",
-  mran_url = getOption("checkpoint.mranUrl", "https://mran.microsoft.com"),
+  mran_url = getOption("checkpoint.mranUrl", posit_snapshot_host),
   scan_now = TRUE,
   scan_r_only = FALSE,
   scan_rnw_with_knitr = TRUE,
@@ -37,7 +37,7 @@ use_checkpoint(
   snapshot_date,
   r_version = getRversion(),
   checkpoint_location = "~",
-  mran_url = getOption("checkpoint.mranUrl", "https://mran.microsoft.com"),
+  mran_url = getOption("checkpoint.mranUrl", posit_snapshot_host),
   prepend = FALSE,
   ...
 )
@@ -54,7 +54,9 @@ delete_all_checkpoints(checkpoint_location = "~", confirm = TRUE)
 uncheckpoint()
 }
 \arguments{
-\item{snapshot_date}{Date of snapshot to use in \code{YYYY-MM-DD} format, e.g. \code{"2020-01-01"}.  Specify a date on or after \code{"2014-09-17"}.  MRAN takes one snapshot per day. To list all valid snapshot dates on MRAN, use \code{\link{list_mran_snapshots}}.}
+\item{snapshot_date}{A date in \code{YYYY-MM-DD} format or a Date object.
+Posit snapshots start on 2017-10-10. For non-snapshot dates, Posit serves
+the most recent preceding snapshot. See \code{\link{list_mran_snapshots}}.}
 
 \item{r_version}{Optional character string, e.g. \code{"3.6.2"}. If specified, this is compared to the current \code{\link{R.version}}, and if they differ, a warning is issued. The benefit of supplying this argument is that checkpoint can alert you when your R version changes while you are working on a project; this can just as easily lead to reproducibility issues as changes in third-party code. Consider supplying an explicit value for this argument, although checkpoint will still function without it.}
 
@@ -62,9 +64,12 @@ uncheckpoint()
 
 \item{...}{For \code{checkpoint}, further arguments to pass to \code{create_checkpoint} and \code{use_checkpoint}. Ignored for \code{create_checkpoint} and \code{use_checkpoint}.}
 
-\item{project_dir}{A project path.  This is the path to the root of the project that references the packages to be installed from the MRAN snapshot for the date specified for \code{snapshotDate}. Defaults to the current working directory.}
+\item{project_dir}{The root of the project to scan for packages to install from
+the requested snapshot. Defaults to the current working directory.}
 
-\item{mran_url}{The base MRAN URL. The default is taken from the system option \code{checkpoint.mranUrl}, or if this is unset, \verb{https://mran.microsoft.com}. Currently checkpoint 1.0 does not support local MRAN mirrors.}
+\item{mran_url}{The base URL of an MRAN-compatible snapshot server.
+The \code{checkpoint.mranUrl} option overrides the default,
+\url{https://packagemanager.posit.co}. Use a custom mirror for dates before 2017-10-10.}
 
 \item{scan_now}{If \code{TRUE}, scans for packages in the project folder (see 'Details'). If \code{FALSE}, skips the scanning process. Set this to \code{FALSE} if you only want to create the checkpoint subdirectory structure.}
 
@@ -154,7 +159,7 @@ use_checkpoint("2014-09-17", r_version=rver)
 checkpoint("2014-09-17", r_version=rver, project_dir=example_project)
 
 
-# Check that CRAN mirror is set to MRAN snapshot
+# Check that the CRAN mirror points to the dated snapshot
 getOption("repos")
 
 

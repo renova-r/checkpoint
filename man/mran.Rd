@@ -3,30 +3,37 @@
 \name{use_mran_snapshot}
 \alias{use_mran_snapshot}
 \alias{list_mran_snapshots}
-\title{Utilities for working with MRAN snapshots}
+\title{Utilities for working with CRAN snapshots}
 \usage{
 use_mran_snapshot(
   snapshot_date,
-  mran_url = getOption("checkpoint.mranUrl", "https://mran.microsoft.com"),
+  mran_url = getOption("checkpoint.mranUrl", posit_snapshot_host),
   validate = FALSE
 )
 
 list_mran_snapshots(
-  mran_url = getOption("checkpoint.mranUrl", "https://mran.microsoft.com")
+  mran_url = getOption("checkpoint.mranUrl", posit_snapshot_host)
 )
 }
 \arguments{
-\item{snapshot_date}{Date of snapshot to use in \code{YYYY-MM-DD} format, e.g. \code{"2020-01-01"}. Specify a date on or after \code{"2014-09-17"}.}
+\item{snapshot_date}{A date in \code{YYYY-MM-DD} format or a Date object.
+The default service covers dates from 2017-10-10.}
 
-\item{mran_url}{The base MRAN URL. The default is taken from the system option \code{checkpoint.mranUrl}, or if this is unset, \verb{https://mran.microsoft.com}.}
+\item{mran_url}{The base URL of an MRAN-compatible snapshot server.
+The \code{checkpoint.mranUrl} option overrides the default,
+\url{https://packagemanager.posit.co}.}
 
-\item{validate}{For \code{use_mran_snapshot}, whether to check if the snapshot date is valid (exists on the server).}
+\item{validate}{For \code{use_mran_snapshot}, require the exact date to appear in
+the snapshot listing, rather than relying on date aliases.}
 }
 \value{
 For \code{use_mran_snapshot}, the new value of \code{getOption("repos")}, invisibly. For \code{list_mran_snapshots}, a character vector of snapshot dates.
 }
 \description{
-These functions are for working with the MRAN checkpoint server. \code{use_mran_snapshot} updates the CRAN mirror for your R session to point to an MRAN snapshot, using \code{options(repos)}. \code{list_mran_snapshots} returns the dates for which an MRAN snapshot exists.
+\code{use_mran_snapshot} sets the CRAN mirror for your session to a dated snapshot.
+\code{list_mran_snapshots} returns the dates listed by the snapshot server.
+The default is Posit Public Package Manager, which supports MRAN-style URLs.
+It serves the most recent preceding snapshot for dates without a snapshot.
 }
 \examples{
 \dontrun{

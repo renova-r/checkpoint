@@ -1,41 +1,65 @@
-context("MRAN")
+context("CRAN snapshots")
 
-skip_on_cran()
+test_that("dated URLs use Posit by default and retain the mirror option", {
+    withr::local_options(list(checkpoint.mranUrl=NULL, repos=c(CRAN="@CRAN@", Other="https://example.org")))
+    use_mran_snapshot(as.Date("2023-01-07"))
+    expect_identical(getOption("repos"), c(
+        CRAN="https://packagemanager.posit.co/snapshot/2023-01-07",
+        Other="https://example.org"
+    ))
 
-mran <- getOption("checkpoint.mranUrl", "https://mran.microsoft.com")
-snapshot <- "2020-01-01"
-repos <- getOption("repos")
-
-test_that("Snapshot URL works",
-{
-    expect_identical(snapshot_url(mran), "https://mran.microsoft.com/snapshot")
+    options(checkpoint.mranUrl="https://example.org/mirror/")
+    use_mran_snapshot("2016-02-29")
+    expect_identical(unname(getOption("repos")["CRAN"]),
+                     "https://example.org/mirror/snapshot/2016-02-29")
     expect_identical(snapshot_url("file://localdir"), "file://localdir/snapshot")
     expect_identical(snapshot_url("http://hostname"), "http://hostname/snapshot")
-
-    expect_identical(snapshot_url(mran, snapshot), "https://mran.microsoft.com/snapshot/2020-01-01")
-    expect_identical(snapshot_url("file://localdir", snapshot), "file://localdir/snapshot/2020-01-01")
-    expect_identical(snapshot_url("http://hostname", snapshot), "http://hostname/snapshot/2020-01-01")
 })
 
-
-test_that("Snapshot list works",
-{
-    lst <- list_mran_snapshots(mran)
-    expect_type(lst, "character")
-    expect_true(length(lst) > 1000)
+test_that("listing and exact validation use the supplied mirror", {
+    withr::local_options(list(checkpoint.mranUrl=NULL, repos=c(CRAN="@CRAN@")))
+    mirror <- tempfile("snapshot mirror ")
+    dir.create(file.path(mirror, "snapshot", "2016-02-29"), recursive=TRUE)
+    dir.create(file.path(mirror, "snapshot", "2023-01-06"))
+    file.create(file.path(mirror, "snapshot", "notes-2023-01-07.txt"))
+    withr::defer(unlink(mirror, recursive=TRUE))
+    path <- normalizePath(mirror, winslash="/")
+    if(.Platform$OS.type == "windows")
+        path <- paste0("/", path)
+    mirror_url <- paste0("file://", utils::URLencode(path))
+    expect_identical(list_mran_snapshots(mirror_url), c("2016-02-29", "2023-01-06"))
+    use_mran_snapshot("2016-02-29", mirror_url, validate=TRUE)
+    expect_identical(unname(getOption("repos")["CRAN"]), snapshot_url(mirror_url, "2016-02-29"))
+    expect_error(use_mran_snapshot("2023-01-07", mirror_url, validate=TRUE), "not listed")
 })
 
+test_that("unsupported Posit dates do not create a checkpoint or block an existing one", {
+    withr::local_options(list(checkpoint.mranUrl=NULL, repos=c(CRAN="@CRAN@")))
+    location <- tempfile("checkpoint-")
+    dir.create(location)
+    original_libpaths <- .libPaths()
+    withr::defer({
+        .libPaths(original_libpaths)
+        unlink(location, recursive=TRUE)
+    })
+    old_date <- "2017-10-09"
+    expect_error(create_checkpoint(old_date, checkpoint_location=location), "2017-10-10")
+    expect_false(dir.exists(file.path(location, ".checkpoint")))
+    expect_error(use_mran_snapshot(old_date, validate=TRUE), "2017-10-10")
 
-test_that("Use MRAN works",
-{
-    expect_error(use_mran_snapshot("1970-01-01", mran, validate=TRUE))
-    expect_error(use_mran_snapshot("2020-01-01", "dummy://host"))
-
-    expect_silent(use_mran_snapshot(snapshot, validate=TRUE))
-    expect_identical(getOption("repos")[1], c(CRAN=file.path(mran, "snapshot", snapshot)))
+    create_checkpoint(old_date, checkpoint_location=location, scan_now=FALSE)
+    checkpoint(as.Date(old_date), checkpoint_location=location)
+    expect_identical(.libPaths()[1L], checkpoint_dir(old_date, location, getRversion()))
+    for(date in list("2023-02-29", "2023-01-06-extra", NA_character_, character())) {
+        expect_error(checkpoint(date, checkpoint_location=location), "Invalid date")
+    }
 })
 
-
-teardown({
-    options(repos=repos)
+test_that("the live snapshot listing includes the earliest Posit snapshot", {
+    skip_on_cran()
+    withr::local_options(list(checkpoint.mranUrl=NULL, repos=c(CRAN="@CRAN@")))
+    listed <- list_mran_snapshots()
+    expect_identical(min(listed), "2017-10-10")
+    expect_true("2023-01-06" %in% listed)
+    expect_silent(use_mran_snapshot("2023-01-06", validate=TRUE))
 })

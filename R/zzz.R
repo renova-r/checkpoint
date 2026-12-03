@@ -11,7 +11,7 @@
     msg <- paste(
         "",
         "checkpoint: Part of the Reproducible R Toolkit from Microsoft",
-        "https://mran.microsoft.com/documents/rro/reproducibility/",
+        "https://github.com/RevolutionAnalytics/checkpoint",
         sep="\n")
     packageStartupMessage(msg)
 }

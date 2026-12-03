@@ -26,7 +26,7 @@ use_checkpoint("2014-09-17", r_version=rver)
 checkpoint("2014-09-17", r_version=rver, project_dir=example_project)
 
 
-# Check that CRAN mirror is set to MRAN snapshot
+# Check that the CRAN mirror points to the dated snapshot
 getOption("repos")
 
 

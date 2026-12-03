@@ -17,7 +17,7 @@ The **Reproducible R Toolkit** provides tools to ensure the results of R code ar
 
 The Reproducible R Toolkit provides an R function checkpoint, which ensures that all of the necessary R packages are installed with the correct version. This makes it easy to reproduce your results at a later date or on another system, and makes it easier to share your code with the confidence that others will get the same results you did.
 
-The Reproducible R Toolkit also works in conjunction with the "checkpoint-server", which makes a daily copy of all CRAN packages, to guarantee that every package version is available to all R developers thereby ensuring reproducibility.
+The Reproducible R Toolkit originally worked with Microsoft's checkpoint server. Microsoft retired MRAN in 2023.
 
 ## Components of RRT
 
@@ -25,7 +25,7 @@ RRT is a collection of R packages and the checkpoint server that together make y
 
 ### The checkpoint server
 
-To achieve reproducibility, daily snapshots of CRAN are stored on our checkpoint server. At midnight UTC each day, we refresh our mirror of [CRAN](https://cran.r-project.org/) is refreshed. When the rsync process is complete, the checkpoint server takes and stores a snapshot of the CRAN mirror as it was at that very moment. These daily snapshots can then be accessed on the [MRAN website](https://mran.microsoft.com/timemachine) or using the `checkpoint` package, which installs and consistently use these packages just as they existed at midnight UTC on a specified snapshot date. Daily snapshots are available as far back as `2014-09-17`. For more information, visit the [checkpoint server GitHub site](https://github.com/RevolutionAnalytics/checkpoint-server).
+The default snapshot source is [Posit Public Package Manager](https://packagemanager.posit.co/). Its CRAN snapshots start on `2017-10-10`. If the requested date has no snapshot, Posit serves the most recent preceding snapshot. Posit and MRAN snapshots may differ even for the same date. To use an MRAN-compatible mirror, set `options(checkpoint.mranUrl = "https://your-mirror.example")` or pass `mran_url` to `checkpoint()`.
 
 ![checkpoint server](checkpoint-server.png)
 
@@ -44,11 +44,11 @@ The `create_checkpoint` function
 
 - Creates a checkpoint directory to install packages. This directory is located underneath `~/.checkpoint` by default, but you can change its location.
 - Scans your project directory for all packages used. Specifically, it looks in your code for instances of `library()` and `require()` calls, as well as the namespacing operators `::` and `:::`.
-- Installs these packages from the MRAN snapshot for a specified date, into your checkpoint directory.
+- Installs these packages from the CRAN snapshot for a specified date, into your checkpoint directory.
 
 The `use_checkpoint` function
 
-- Sets the CRAN mirror for your R session to point to a MRAN snapshot, i.e. modifies `options(repos)`
+- Sets the CRAN mirror for your R session to point to a dated CRAN snapshot, i.e. modifies `options(repos)`
 - Sets your library search path to point to the folder created by `create_checkpoint`, i.e. modifies `.libPaths()`
 
 This means the remainder of your script will run with the packages from your specified date.
@@ -145,7 +145,7 @@ drawAimSpot(e, cex=5)
 par(oldpar)
 ```
 
-When you run this script, `checkpoint` will create the checkpoint by scanning your project for packages, and then downloading them from the MRAN snapshot for `2020-01-01`. As this happens, you should see a number of messages appear in your R window that tell how the installation is proceeding. It then sets the library search path and CRAN mirror for your session, to point to the local checkpoint directory and MRAN snapshot respectively.
+When you run this script, `checkpoint` will create the checkpoint by scanning your project for packages, and then downloading them from the CRAN snapshot for `2020-01-01`. As this happens, you should see a number of messages appear in your R window that tell how the installation is proceeding. It then sets the library search path and CRAN mirror for your session, to point to the local checkpoint directory and dated CRAN snapshot.
 
 After running the above script, you can verify that the checkpointing has succeeded:
 
@@ -154,7 +154,7 @@ getOption("repos")
 ```
 ```
 ##                                             CRAN
-## "https://mran.microsoft.com/snapshot/2020-01-01"
+## "https://packagemanager.posit.co/snapshot/2020-01-01"
 ```
 
 ```r

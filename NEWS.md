@@ -1,3 +1,7 @@
+# checkpoint 1.0.2.9003
+
+- Restores date-based installation using Posit Public Package Manager. Existing MRAN-compatible mirror settings still apply.
+
 # checkpoint 1.0.2.9002
 
 - Removes the unused direct jsonlite dependency from DESCRIPTION.

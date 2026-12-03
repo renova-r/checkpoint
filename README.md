@@ -4,6 +4,24 @@ Install Packages from Snapshots on the Checkpoint Server for Reproducibility.
 
 Compatibility updates by Renova.
 
+## Restore a project by date
+
+Run the following command from the project directory.
+
+```r
+checkpoint::checkpoint("2019-03-01")
+```
+
+The default is Posit Public Package Manager. Its CRAN snapshots start on
+2017-10-10. Dates without a snapshot use the most recent preceding snapshot.
+Snapshots can differ from the original MRAN snapshot for the same date.
+The `mran_url` argument and `checkpoint.mranUrl` option still accept
+MRAN-compatible mirrors. Existing local checkpoints can still be opened.
+
+## Changes in 1.0.2.9003
+
+- Restores date-based installation using Posit Public Package Manager.
+
 ## Changes in 1.0.2.9002
 
 - Removes the unused direct jsonlite dependency from DESCRIPTION.
@@ -22,7 +40,7 @@ install.packages("checkpoint", repos = c(
 ))
 ```
 
-Version `1.0.2.9001` is based on [CRAN 1.0.2](https://cran.r-project.org/package=checkpoint).
+This release is based on [CRAN 1.0.2](https://cran.r-project.org/package=checkpoint).
 
 ## Credit
 

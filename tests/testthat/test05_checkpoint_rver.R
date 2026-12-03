@@ -2,7 +2,7 @@ context("Checkpointing with different R version")
 
 skip_on_cran()
 
-mran <- getOption("checkpoint.mranUrl", "https://mran.microsoft.com")
+mran <- getOption("checkpoint.mranUrl", posit_snapshot_host)
 snapshot <- "2018-01-01"
 rver <- "3.4.0"
 checkpoint_loc <- tempfile()
