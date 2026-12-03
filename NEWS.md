@@ -1,3 +1,8 @@
+# checkpoint 1.0.2.9001
+
+- Repairs the help link to pkgdepends and aligns the vignette dependency description in `man/checkpoint.Rd`.
+- The default historical snapshot service, Microsoft MRAN, was retired in 2023.
+
 # checkpoint 1.0.2
 
 * Output objects from pkgdepends are now saved as rds files instead of json. This is because pkgdepends has the format of some objects to be environments, rather than data frames or lists. This fixes the `object of type environment is not subsettable` error.
